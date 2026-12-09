@@ -31,16 +31,19 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
+index.js                          entry point: new GladysIntegration(), createApp(), connect()
+src/app.js                        SDK wiring: every handler registered before connect()
+src/service.js                    Cloud Connect session: connect, reconnect, states, scene triggers
+src/zimi/                         Zimi protocol (TCP API, port 5003), client, discovery, client id
 src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/devices/<type>.js             one family per file (light, switchDevice, fan, cover)
+src/actions.js                    manifest `actions` handlers (Configuration screen buttons)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/en.md, fr.md, de.md, es.md   user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, SDK's fake Gladys + in-memory Cloud Connect (test/helpers)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

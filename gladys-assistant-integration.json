@@ -3,147 +3,424 @@
   "type": "device",
   "name": "Zimi",
   "description": {
-    "en": "Zimi Cloud Controller: switches, dimmers, fans, shutters",
-    "fr": "Intégration Zimi pour Gladys Assistant.",
-    "de": "Zimi-Integration für Gladys Assistant.",
-    "es": "Integración de Zimi para Gladys Assistant."
+    "en": "Control your Zimi switches, dimmers, fans, blinds and garage doors locally via the Cloud Connect.",
+    "fr": "Pilotez en local vos interrupteurs, variateurs, ventilateurs et volets Zimi via le Cloud Connect.",
+    "de": "Zimi-Schalter, Dimmer, Ventilatoren und Rollos lokal über den Cloud Connect steuern.",
+    "es": "Controle en local sus interruptores, reguladores, ventiladores y persianas Zimi con Cloud Connect."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-zimi:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-zimi/main/cover.png",
-  "categories": ["lighting"],
-  "transports": ["local", "cloud"],
+  "categories": ["lighting", "appliances"],
+  "keywords": ["Zimi", "Zimi Cloud Connect", "ZCC"],
+  "countries": ["AU", "NZ"],
+  "transports": ["local"],
+  "network_discovery": [
+    { "type": "udp-active-broadcast", "ports": [5001] },
+    { "type": "udp-broadcast", "ports": [5002] }
+  ],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Set up your devices in the Zimi app first. Gladys talks to the Zimi Cloud Connect over your local network. Leave the address empty to find it automatically, or enter its IP address (shown in your router).",
+        "fr": "Configurez d'abord vos appareils dans l'application Zimi. Gladys dialogue avec le Zimi Cloud Connect sur votre réseau local. Laissez l'adresse vide pour le trouver automatiquement, ou saisissez son adresse IP (visible dans votre box).",
+        "de": "Richten Sie Ihre Geräte zuerst in der Zimi-App ein. Gladys spricht über Ihr lokales Netzwerk mit dem Zimi Cloud Connect. Lassen Sie die Adresse leer, um ihn automatisch zu finden, oder geben Sie seine IP-Adresse ein (im Router sichtbar).",
+        "es": "Configure primero sus dispositivos en la aplicación Zimi. Gladys se comunica con el Zimi Cloud Connect a través de su red local. Deje la dirección vacía para encontrarlo automáticamente, o introduzca su dirección IP (visible en su router)."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://zimi.life/",
+          "label": {
+            "en": "Zimi website",
+            "fr": "Site de Zimi",
+            "de": "Zimi-Website",
+            "es": "Sitio web de Zimi"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Cloud Connect IP address",
+        "fr": "Adresse IP du Cloud Connect",
+        "de": "IP-Adresse des Cloud Connect",
+        "es": "Dirección IP del Cloud Connect"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Leave empty to discover it on the local network.",
+        "fr": "Laissez vide pour le découvrir sur le réseau local.",
+        "de": "Leer lassen, um ihn im lokalen Netzwerk zu finden.",
+        "es": "Déjelo vacío para descubrirlo en la red local."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
+      "key": "port",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Port",
+        "fr": "Port",
+        "de": "Port",
+        "es": "Puerto"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Local API port of the Cloud Connect. Keep 5003 unless told otherwise.",
+        "fr": "Port de l'API locale du Cloud Connect. Gardez 5003 sauf indication contraire.",
+        "de": "Port der lokalen API des Cloud Connect. 5003 beibehalten, sofern nicht anders angegeben.",
+        "es": "Puerto de la API local del Cloud Connect. Mantenga 5003 salvo indicación contraria."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 5003,
+      "min": 1,
+      "max": 65535
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "discover",
+      "label": {
+        "en": "Search the network for Cloud Connect",
+        "fr": "Rechercher les Cloud Connect du réseau",
+        "de": "Netzwerk nach Cloud Connect durchsuchen",
+        "es": "Buscar Cloud Connect en la red"
+      },
+      "timeout_seconds": 20
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 120
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "device_connectivity_changed",
+      "label": {
+        "en": "Zimi device offline or back online",
+        "fr": "Appareil Zimi hors ligne ou de retour",
+        "de": "Zimi-Gerät offline oder wieder online",
+        "es": "Dispositivo Zimi desconectado o de vuelta"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Zimi device left the Zimi mesh network (power cut, fault) or came back.",
+        "fr": "Un appareil Zimi a quitté le réseau maillé Zimi (coupure, panne) ou y est revenu.",
+        "de": "Ein Zimi-Gerät hat das Zimi-Mesh-Netz verlassen (Stromausfall, Defekt) oder ist zurück.",
+        "es": "Un dispositivo Zimi salió de la red mallada Zimi (corte, avería) o volvió a ella."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
         },
         {
-          "key": "target",
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Desconectado"
+              }
+            },
+            {
+              "value": "online",
+              "label": {
+                "en": "Back online",
+                "fr": "De retour en ligne",
+                "de": "Wieder online",
+                "es": "De nuevo en línea"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "device_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Zimi room",
+            "fr": "Pièce Zimi",
+            "de": "Zimi-Raum",
+            "es": "Habitación Zimi"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status (offline/online)",
+            "fr": "État (offline/online)",
+            "de": "Status (offline/online)",
+            "es": "Estado (offline/online)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "controller_connection_changed",
+      "label": {
+        "en": "Cloud Connect connection lost or restored",
+        "fr": "Connexion au Cloud Connect perdue ou rétablie",
+        "de": "Verbindung zum Cloud Connect verloren oder wiederhergestellt",
+        "es": "Conexión con el Cloud Connect perdida o restablecida"
+      },
+      "description": {
+        "en": "Gladys lost the link to the Zimi Cloud Connect, or got it back.",
+        "fr": "Gladys a perdu la liaison avec le Zimi Cloud Connect, ou l'a retrouvée.",
+        "de": "Gladys hat die Verbindung zum Zimi Cloud Connect verloren oder wiedererlangt.",
+        "es": "Gladys perdió el enlace con el Zimi Cloud Connect, o lo recuperó."
+      },
+      "fields": [
+        {
+          "key": "status",
+          "type": "multi_select",
+          "label": {
+            "en": "Event",
+            "fr": "Événement",
+            "de": "Ereignis",
+            "es": "Evento"
+          },
+          "options": [
+            {
+              "value": "disconnected",
+              "label": {
+                "en": "Connection lost",
+                "fr": "Connexion perdue",
+                "de": "Verbindung verloren",
+                "es": "Conexión perdida"
+              }
+            },
+            {
+              "value": "connected",
+              "label": {
+                "en": "Connection restored",
+                "fr": "Connexion rétablie",
+                "de": "Verbindung wiederhergestellt",
+                "es": "Conexión restablecida"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status (connected/disconnected)",
+            "fr": "État (connected/disconnected)",
+            "de": "Status (connected/disconnected)",
+            "es": "Estado (connected/disconnected)"
+          }
+        },
+        {
+          "key": "host",
+          "type": "string",
+          "label": {
+            "en": "Cloud Connect address",
+            "fr": "Adresse du Cloud Connect",
+            "de": "Adresse des Cloud Connect",
+            "es": "Dirección del Cloud Connect"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "switch_group",
+      "label": {
+        "en": "Switch a group of Zimi devices",
+        "fr": "Commander un groupe d'appareils Zimi",
+        "de": "Eine Gruppe von Zimi-Geräten schalten",
+        "es": "Accionar un grupo de dispositivos Zimi"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Turn all the lights, switches or fans on or off (covers: open or close), in one Zimi room or everywhere.",
+        "fr": "Allume ou éteint toutes les lumières, prises ou ventilateurs (volets : ouvre ou ferme), dans une pièce Zimi ou partout.",
+        "de": "Alle Lichter, Schalter oder Ventilatoren ein- oder ausschalten (Rollos: öffnen oder schließen), in einem Zimi-Raum oder überall.",
+        "es": "Enciende o apaga todas las luces, enchufes o ventiladores (persianas: abre o cierra), en una habitación Zimi o en todas."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "target",
+          "type": "select",
+          "label": {
+            "en": "Devices",
+            "fr": "Appareils",
+            "de": "Geräte",
+            "es": "Dispositivos"
+          },
+          "required": true,
+          "default": "lights",
+          "options": [
+            {
+              "value": "lights",
+              "label": { "en": "Lights", "fr": "Lumières", "de": "Lichter", "es": "Luces" }
+            },
+            {
+              "value": "switches",
+              "label": {
+                "en": "Switches and outlets",
+                "fr": "Interrupteurs et prises",
+                "de": "Schalter und Steckdosen",
+                "es": "Interruptores y enchufes"
+              }
+            },
+            {
+              "value": "fans",
+              "label": {
+                "en": "Fans",
+                "fr": "Ventilateurs",
+                "de": "Ventilatoren",
+                "es": "Ventiladores"
+              }
+            },
+            {
+              "value": "covers",
+              "label": {
+                "en": "Blinds and garage doors",
+                "fr": "Volets et portes de garage",
+                "de": "Rollos und Garagentore",
+                "es": "Persianas y puertas de garaje"
+              }
+            },
+            {
+              "value": "all",
+              "label": {
+                "en": "Lights, switches and fans",
+                "fr": "Lumières, prises et ventilateurs",
+                "de": "Lichter, Schalter und Ventilatoren",
+                "es": "Luces, enchufes y ventiladores"
+              }
+            }
+          ]
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "Command",
+            "fr": "Commande",
+            "de": "Befehl",
+            "es": "Orden"
+          },
+          "required": true,
+          "default": "off",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On / open",
+                "fr": "Allumer / ouvrir",
+                "de": "Ein / öffnen",
+                "es": "Encender / abrir"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off / close",
+                "fr": "Éteindre / fermer",
+                "de": "Aus / schließen",
+                "es": "Apagar / cerrar"
+              }
+            }
+          ]
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Zimi room (optional)",
+            "fr": "Pièce Zimi (facultatif)",
+            "de": "Zimi-Raum (optional)",
+            "es": "Habitación Zimi (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. Kitchen",
+            "fr": "ex. Cuisine",
+            "de": "z. B. Küche",
+            "es": "p. ej. Cocina"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "count",
+          "type": "number",
+          "label": {
+            "en": "Devices commanded",
+            "fr": "Appareils commandés",
+            "de": "Geschaltete Geräte",
+            "es": "Dispositivos accionados"
+          }
+        }
+      ]
+    },
+    {
+      "key": "fade_light",
+      "label": {
+        "en": "Fade a Zimi dimmer",
+        "fr": "Varier progressivement un variateur Zimi",
+        "de": "Zimi-Dimmer langsam überblenden",
+        "es": "Atenuar progresivamente un regulador Zimi"
+      },
+      "description": {
+        "en": "The dimmer slides by itself to the brightness, over the chosen duration (wake-up light, night light).",
+        "fr": "Le variateur glisse seul vers la luminosité, sur la durée choisie (réveil lumineux, veilleuse).",
+        "de": "Der Dimmer gleitet selbst über die gewählte Dauer zur Helligkeit (Lichtwecker, Nachtlicht).",
+        "es": "El regulador se desliza solo hasta el brillo, durante el tiempo elegido (despertador de luz, luz nocturna)."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -151,29 +428,112 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Dimmer",
+            "fr": "Variateur",
+            "de": "Dimmer",
+            "es": "Regulador"
+          },
           "required": true
+        },
+        {
+          "key": "brightness",
+          "type": "number",
+          "label": {
+            "en": "Brightness (%)",
+            "fr": "Luminosité (%)",
+            "de": "Helligkeit (%)",
+            "es": "Brillo (%)"
+          },
+          "required": true,
+          "default": 100,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "duration",
+          "type": "number",
+          "label": {
+            "en": "Duration (s)",
+            "fr": "Durée (s)",
+            "de": "Dauer (s)",
+            "es": "Duración (s)"
+          },
+          "required": true,
+          "default": 60,
+          "min": 0,
+          "max": 3600
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "brightness",
+          "type": "number",
+          "label": {
+            "en": "Target brightness",
+            "fr": "Luminosité visée",
+            "de": "Zielhelligkeit",
+            "es": "Brillo objetivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_states",
+      "label": {
+        "en": "Refresh the Zimi states",
+        "fr": "Actualiser les états Zimi",
+        "de": "Zimi-Zustände aktualisieren",
+        "es": "Actualizar los estados Zimi"
+      },
+      "description": {
+        "en": "Re-read every device state from the Cloud Connect and count the offline devices.",
+        "fr": "Relit l'état de tous les appareils sur le Cloud Connect et compte ceux hors ligne.",
+        "de": "Liest alle Gerätezustände vom Cloud Connect neu und zählt die Offline-Geräte.",
+        "es": "Vuelve a leer el estado de todos los dispositivos en el Cloud Connect y cuenta los desconectados."
+      },
+      "timeout_seconds": 45,
+      "outputs": [
+        {
+          "key": "devices",
+          "type": "number",
+          "label": {
+            "en": "Zimi devices",
+            "fr": "Appareils Zimi",
+            "de": "Zimi-Geräte",
+            "es": "Dispositivos Zimi"
+          }
+        },
+        {
+          "key": "offline",
+          "type": "number",
+          "label": {
+            "en": "Offline devices",
+            "fr": "Appareils hors ligne",
+            "de": "Offline-Geräte",
+            "es": "Dispositivos desconectados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "zimi_overview",
+      "label": {
+        "en": "Zimi overview",
+        "fr": "Aperçu Zimi",
+        "de": "Zimi-Übersicht",
+        "es": "Resumen Zimi"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Cloud Connect link, devices on and offline, open covers, all-lights-off shortcut.",
+        "fr": "Liaison Cloud Connect, appareils allumés et hors ligne, volets ouverts, raccourci tout éteindre.",
+        "de": "Cloud-Connect-Verbindung, eingeschaltete und Offline-Geräte, offene Rollos, Alles-aus-Taste.",
+        "es": "Enlace Cloud Connect, dispositivos encendidos y desconectados, persianas abiertas, apagar todo."
+      },
+      "icon": "home",
+      "action_timeout_seconds": 45
     }
   ]
 }
