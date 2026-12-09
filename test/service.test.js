@@ -180,6 +180,7 @@ test('a config update to another address reconnects, the same one does not', asy
     assert.equal(hub.connections.length, 2);
     assert.deepEqual(hub.connections[1], { host: '192.168.1.60', port: 5003 });
     assert.equal(service.connected, true);
+    assert.equal(gladys.fake.sceneEvents.length, 0, 'a config change is not a lost link');
   } finally {
     service.stop();
   }

@@ -1,12 +1,20 @@
 # Zimi
 
-Zimi Cloud Controller: switches, dimmers, fans, shutters
+Control [Zimi](https://zimi.life/) switches, dimmers, power points, fans, blinds and garage doors from Gladys, **locally** through the Zimi Cloud Connect.
 
-_Intégration Zimi pour Gladys Assistant._
+_Pilotez en local vos interrupteurs, variateurs, prises, ventilateurs, volets et portes de garage Zimi depuis Gladys, via le Zimi Cloud Connect._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-zimi/issues).
+The integration speaks the local JSON API of the Cloud Connect (TCP port 5003), the protocol of the open-source [`zcc-helper`](https://pypi.org/project/zcc-helper/) library behind the [Home Assistant Zimi integration](https://www.home-assistant.io/integrations/zimi/). It needs no cloud account.
+
+| Code             | Role                                                                       |
+| ---------------- | -------------------------------------------------------------------------- |
+| `src/zimi/`      | Cloud Connect protocol, TCP client, discovery, client identifier           |
+| `src/devices/`   | Zimi control points → Gladys devices (light, switch, fan, cover)           |
+| `src/service.js` | Connection, reconnection, states, scene triggers                           |
+| `src/app.js`     | SDK handlers (commands, actions, scenes, widget)                           |
+| `test/`          | `node --test` against the SDK's fake Gladys and an in-memory Cloud Connect |
 
 ## Install
 

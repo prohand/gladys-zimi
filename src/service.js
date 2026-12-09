@@ -113,7 +113,8 @@ export class ZimiService {
     this.retryTimer = null;
     this.refreshTimer = null;
     this.nudgeTimer = null;
-    this.wasConnected = false;
+    // Set when an established link dropped: its restoration is an event.
+    this.linkLost = false;
     this.generation = 0;
     this.clientMac = null;
     this.widgetKeys = options.widgetKeys ?? [];
@@ -216,12 +217,18 @@ export class ZimiService {
     logger.info(
       `Connected to the Cloud Connect ${this.host}:${this.port} (${controller.controlPoints.size} control points)`,
     );
-    await this.publishAll();
-    await this.gladys.setConnectionStatus(true);
-    if (this.wasConnected) {
+    try {
+      await this.publishAll();
+      await this.gladys.setConnectionStatus(true);
+    } catch (err) {
+      // The Zimi link is up: keep it, the next Gladys (re)connection or scan
+      // publishes again.
+      logger.error('Publishing the Zimi devices to Gladys failed', err);
+    }
+    if (this.linkLost) {
+      this.linkLost = false;
       await this.fireControllerEvent('connected');
     }
-    this.wasConnected = true;
     this.nudgeWidgets(true);
     return true;
   }
@@ -273,6 +280,7 @@ export class ZimiService {
     this.controller = null;
     lostController?.removeAllListeners();
     this.lastError = 'CONNECTION_LOST';
+    this.linkLost = true;
     await this.reportDisconnected(MESSAGES.lost, lostController);
     await this.fireControllerEvent('disconnected');
     this.nudgeWidgets(true);
